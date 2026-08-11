@@ -1,0 +1,22 @@
+# Node / frontend
+node_modules/
+bundle/
+
+# Python build artifacts
+dist/
+.venv-build/
+.venv/
+build/
+*.pyc
+__pycache__/
+*.egg-info/
+
+# Local test output
+test-artifacts/
+
+# Anna CLI local state
+.anna/
+
+# Editors / OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+# Mock sampling fixture for `anna-app executa dev --mock-sampling` AND
+# `anna-app dev --mock-llm` (UI harness LLM bridge).
+# JSONL, one entry per line; `#` lines are ignored.
+# Two entry shapes are consumed by the two mock bridges:
+#   {ns:"sampling", method:"createMessage", result:{text,...}}   → executa dev SamplingBridge
+#   {ns:"llm", method:"complete", result:{role,content,model,...}} → harness LlmBridge (MCP-shaped, passed through verbatim)
+
+{"ns":"sampling","method":"createMessage","result":{"text":"Mock summary of your notes. This text is served by the local --mock-sampling bridge, proving the Executa issued sampling/createMessage.","model":"mock-model","stopReason":"endTurn","usage":{"inputTokens":42,"outputTokens":24,"totalTokens":66}}}
+{"ns":"llm","method":"complete","result":{"role":"assistant","content":{"type":"text","text":"Mock summary of your notes. This text is served by the local --mock-llm bridge, proving the Executa issued sampling/createMessage."},"model":"mock-model","stopReason":"endTurn","usage":{"inputTokens":42,"outputTokens":24,"totalTokens":66}}}

@@ -1,0 +1,41 @@
+{
+  "schema": 2,
+  "permissions": ["tools.invoke", "storage.read", "storage.write", "llm.complete"],
+  "required_executas": [
+    {
+      "tool_id": "bundled:notes-summarizer",
+      "min_version": "0.1.0",
+      "version": "latest"
+    }
+  ],
+  "tags": ["notes", "llm-summary"],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "Mini Notes",
+        "default": true,
+        "default_size": { "w": 480, "h": 480 },
+        "min_size": { "w": 320, "h": 240 }
+      }
+    ],
+    "host_api": {
+      "tools": ["required:bundled:notes-summarizer"],
+      "storage": ["get", "set"],
+      "window": ["set_title"],
+      "llm": ["complete"]
+    },
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"],
+    "seed_storage": {},
+    "user_id": 1
+  }
+}

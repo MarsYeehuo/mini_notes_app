@@ -1,0 +1,45 @@
+{
+  "slug": "notes-summarizer",
+  "name": "Notes Summarizer",
+  "version": "0.1.0",
+  "executa_type": "tool",
+  "description": "Summarizes the Mini Notes app's notes via host sampling (reverse sampling/createMessage).",
+
+  "tool_id": "tool-test-notes-summarizer-12345678",
+  "type": "python",
+  "enabled": true,
+
+  "distribution": {
+    "active": "local",
+    "profiles": {
+      "local": {
+        "type": "local",
+        "supports_protocol": true
+      },
+      "binary": {
+        "type": "binary",
+        "executable_name": "tool-test-notes-summarizer-12345678",
+        "supports_protocol": true,
+        "binary_urls": {
+          "darwin-arm64": {
+            "url": "https://github.com/MarsYeehuo/mini_notes_app/releases/download/notes-summarizer-v0.1.0/tool-test-notes-summarizer-12345678-darwin-arm64.tar.gz",
+            "entrypoint": "tool-test-notes-summarizer-12345678",
+            "format": "tar.gz"
+          },
+          "darwin-x86_64": {
+            "url": "https://github.com/MarsYeehuo/mini_notes_app/releases/download/notes-summarizer-v0.1.0/tool-test-notes-summarizer-12345678-darwin-x86_64.tar.gz",
+            "entrypoint": "tool-test-notes-summarizer-12345678",
+            "format": "tar.gz"
+          },
+          "windows-x86_64": {
+            "url": "https://github.com/MarsYeehuo/mini_notes_app/releases/download/notes-summarizer-v0.1.0/tool-test-notes-summarizer-12345678-windows-x86_64.zip",
+            "entrypoint": "tool-test-notes-summarizer-12345678.exe",
+            "format": "zip"
+          }
+        }
+      }
+    }
+  },
+
+  "_comment": "Dev fields (tool_id/type/enabled) are read by `anna-app dev`; publish metadata (slug/name/version/executa_type) by `anna-app apps/executa publish`. binary_urls point at GitHub Release assets built by .github/workflows/release.yml — set YOUR-OWNER to your repo owner and tag notes-summarizer-v0.1.0 before publishing. `executa dev --mock-sampling` does not need any of this."
+}

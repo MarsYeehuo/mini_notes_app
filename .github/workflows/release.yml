@@ -1,0 +1,99 @@
+# ============================================================
+# Executa Multi-Platform Binary Build & Release
+# ============================================================
+# Builds the notes-summarizer Executa into native binary archives for all
+# three required platforms and uploads them as GitHub Release assets.
+#
+#   * darwin-arm64      -> macos-14 (Apple Silicon), archive .tar.gz
+#   * darwin-x86_64     -> macos-15 via Rosetta  , archive .tar.gz
+#   * windows-x86_64    -> windows-latest          , archive .zip
+#
+# Each archive contains the PyInstaller --onefile binary at root plus a root
+# `manifest.json` declaring `runtime.binary.entrypoint` (Anna binary-distribution
+# layout). Every job runs a describe JSON-RPC smoke test against the binary
+# extracted from the final archive (the build script itself also smoke-tests the
+# freshly built binary before archiving).
+# ============================================================
+
+name: Build & Release Executa Binaries
+
+on:
+  release:
+    types: [created]
+  workflow_dispatch:
+
+env:
+  TOOL_ID: tool-test-notes-summarizer-12345678
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: darwin-arm64
+            os: macos-14
+          - platform: darwin-x86_64
+            os: macos-15
+            rosetta: true
+          - platform: windows-x86_64
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          # macos runners install universal2 Python, so the x86_64 job can
+          # force its interpreter to the Intel slice via Rosetta below.
+          python-version: "3.12"
+
+      - name: Build binary archive (native or Rosetta)
+        shell: bash
+        run: |
+          if [[ "${{ matrix.rosetta }}" == "true" ]]; then
+            # Apple Silicon runner, Intel target: drive the whole build
+            # (venv creation + PyInstaller) through an x86_64 interpreter.
+            arch -x86_64 python scripts/build_binary.py --platform darwin-x86_64
+          else
+            python scripts/build_binary.py --platform ${{ matrix.platform }}
+          fi
+
+      - name: Smoke test (describe JSON-RPC from the final archive)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - "${{ matrix.platform }}" "$TOOL_ID" <<'PY'
+          import json, pathlib, subprocess, sys, tarfile, tempfile, zipfile
+          platform, tool_id = sys.argv[1], sys.argv[2]
+          archive = f"dist/{tool_id}-{platform}." + ("zip" if platform.startswith("windows") else "tar.gz")
+          work = pathlib.Path(tempfile.mkdtemp())
+          if archive.endswith(".zip"):
+              with zipfile.ZipFile(archive) as z:
+                  z.extractall(work)
+          else:
+              with tarfile.open(archive, "r:gz") as t:
+                  t.extractall(work)
+          m = json.loads((work / "manifest.json").read_text())
+          entry = m["runtime"]["binary"]["entrypoint"]
+          assert (work / entry).is_file(), f"entrypoint {entry} missing in archive"
+          req = json.dumps({"jsonrpc": "2.0", "method": "describe", "id": 1}) + "\n"
+          out = subprocess.run([str(work / entry)], input=req,
+                               capture_output=True, text=True, timeout=120)
+          reply = json.loads(out.stdout.splitlines()[-1])
+          assert reply["result"]["name"] == tool_id
+          print("smoke OK: describe ->", reply["result"]["name"])
+          PY
+
+      - name: Upload Release asset
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ env.TOOL_ID }}-${{ matrix.platform }}.*
+
+      - name: Upload workflow artifact (auxiliary)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/${{ env.TOOL_ID }}-${{ matrix.platform }}.*

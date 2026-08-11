@@ -1,0 +1,26 @@
+# NOTE: `name` and the `[project.scripts]` key MUST equal the tool_id
+# (executa.json "tool_id" + the MANIFEST["name"] in notes_summarizer_plugin.py).
+[project]
+name = "tool-test-notes-summarizer-12345678"
+version = "0.1.0"
+description = "Notes Summarizer — Executa stdio tool for the Mini Notes Anna App"
+requires-python = ">=3.10"
+authors = [{ name = "Mini Notes" }]
+license = { text = "MIT" }
+dependencies = [
+    "executa-sdk>=0.1.0",
+]
+
+[project.scripts]
+"tool-test-notes-summarizer-12345678" = "notes_summarizer_plugin:main"
+
+# Resolve executa-sdk from the vendored copy instead of PyPI.
+[tool.uv.sources]
+executa-sdk = { path = "../../vendor/executa-sdk", editable = true }
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["notes_summarizer_plugin"]

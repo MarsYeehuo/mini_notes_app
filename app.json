@@ -1,0 +1,12 @@
+{
+  "name": "mini-notes",
+  "tagline": "Notes with LLM summary via a bundled Executa",
+  "description": "Mini Notes persists notes through anna.storage and summarizes them through the bundled notes-summarizer Executa, which calls sampling/createMessage on the host.",
+  "category": "productivity",
+  "pricing_model": "free",
+  "bundled_executas": {
+    "notes-summarizer": {
+      "path": "./executas/notes-summarizer"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "mini-notes-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mini Notes with LLM Summary — an Anna App using anna.storage for notes and a bundled Executa for sampling-based summarization.",
+  "scripts": {
+    "build": "vite build",
+    "dev": "anna-app dev --slug mini-notes",
+    "dev:off": "anna-app dev --no-llm --slug mini-notes",
+    "dev:mock": "anna-app dev --mock-llm fixtures/sampling.jsonl --slug mini-notes",
+    "validate": "anna-app validate --strict",
+    "executa:dev": "anna-app executa dev",
+    "executa:mock": "anna-app executa dev --mock-sampling fixtures/sampling.jsonl",
+    "pack": "python scripts/build_binary.py"
+  },
+  "devDependencies": {
+    "@anna-ai/cli": "^0.1.22",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.0"
+  }
+}
