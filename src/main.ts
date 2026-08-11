@@ -68,17 +68,42 @@ function setStatus(text: string, kind: "ok" | "err" = "ok"): void {
   statusEl.classList.toggle("status-err", kind === "err");
 }
 
+function formatTime(ts: number): string {
+  if (!ts) return "";
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ` +
+    `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 function render(anna: Anna): void {
   noteList.textContent = "";
   emptyHint.hidden = notes.length > 0;
-  for (const note of notes) {
+  // The notes array mirrors anna.storage order (new notes are appended last),
+  // so the rendered position IS the addition order (#1, #2, ...).
+  notes.forEach((note, i) => {
     const li = document.createElement("li");
     li.className = "note";
     li.dataset.id = note.id;
 
+    const idx = document.createElement("span");
+    idx.className = "note-index";
+    idx.textContent = `#${i + 1}`;
+    idx.title = "添加顺序";
+
+    const body = document.createElement("div");
+    body.className = "note-body";
+
     const span = document.createElement("span");
     span.className = "note-text";
     span.textContent = note.text;
+
+    const time = document.createElement("time");
+    time.className = "note-time";
+    time.textContent = formatTime(note.createdAt);
+    time.title = "创建时间";
+
+    body.append(span, time);
 
     const del = document.createElement("button");
     del.type = "button";
@@ -86,9 +111,9 @@ function render(anna: Anna): void {
     del.textContent = "Delete";
     del.addEventListener("click", () => void onDelete(anna, note.id));
 
-    li.append(span, del);
+    li.append(idx, body, del);
     noteList.append(li);
-  }
+  });
 }
 
 async function refresh(anna: Anna): Promise<void> {
